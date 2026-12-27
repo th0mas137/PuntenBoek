@@ -1,0 +1,39 @@
+/* Styles from the original single-file app (unchanged) */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--mut:#667085;--line:#d9dde4;--acc:#2f5bd8;--b1:#ff7c80;--b2:#ffc000;--b3:#ffff00;--b4:#92d050;--b5:#5b9bd5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14171d;--card:#1e232c;--fg:#e8ebf0;--mut:#9aa3b2;--line:#343b48;--acc:#7da0ff}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px 0}h1{font-size:19px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+select,button,input[type=number]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+label{display:flex;gap:6px;align-items:center;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#111}.leg span{padding:2px 8px;border-radius:10px}
+#st{margin-left:auto;font-size:12px;color:var(--mut)}
+.wrap{overflow-x:auto;margin:0 16px 24px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-height:72vh;overflow-y:auto}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 4px;text-align:center;font-size:13px}
+thead th{position:sticky;top:0;background:var(--card);z-index:2;font-weight:600;white-space:nowrap}
+.g{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;min-width:260px;max-width:340px;white-space:normal}
+thead .g{z-index:3}.cat td{background:var(--bg);font-weight:700;text-align:left;color:var(--acc)}
+.c{display:block;width:100%;min-width:54px;font-weight:600;text-align:center;padding:4px 2px;border:0;border-radius:6px;background:transparent;color:#111;-moz-appearance:textfield}
+.c::-webkit-inner-spin-button{display:none}.c:focus{outline:2px solid var(--acc)}
+.a{font-weight:600;color:#111;min-width:50px}.code{color:var(--mut);margin-right:6px}
+tr.avg td{position:sticky;bottom:0;background:var(--card);font-weight:600}
+.b1{background:var(--b1)}.b2{background:var(--b2)}.b3{background:var(--b3)}.b4{background:var(--b4)}.b5{background:var(--b5)}
+.empty{padding:24px;color:var(--mut)}
+#info{margin:0 16px 10px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px}
+#info ol{margin:6px 0 0;padding-left:20px}#info li{margin:2px 0}.tg{margin-right:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}.ctl label{color:var(--fg);flex-wrap:wrap}
+#info input:not([type]){font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+
+/* Added: replaces inline style attributes (blocked by the strict CSP) + login/logout UI */
+.spacer{height:10px}
+#etn{min-width:240px}#nn{min-width:180px}
+.muted-note{color:var(--mut);margin-top:4px}
+#who{font-size:12px;color:var(--mut)}
+.login{max-width:340px;margin:12vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.login h1{margin-bottom:16px}
+.login .btn{display:block;text-align:center;padding:8px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+.blocked #out,.blocked #info{opacity:.6;pointer-events:none}

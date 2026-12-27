@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punten naar 5</title>
+<meta name="claude:search" content="Tabel waarin je punten op verschillende noemers (tot 20, bijvoorbeeld 5/7) invoert in zelf toegevoegde kolommen en rijen. Alles wordt automatisch omgezet naar een score op 5, met gemiddelden per rij en kolom. De tabel kan gekopieerd worden naar Word of Excel. Lijkt op een eenvoudig puntenblad of rekenblad.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f9;--card:#fff;--ink:#12213b;--mute:#5d6b82;--line:#d3dcea;--accent:#1f4fd8;--accent-ink:#fff;--soft:#e3ebfb;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1624;--card:#17213a;--ink:#e8eefb;--mute:#9aa8c4;--line:#2a3857;--accent:#7ea2ff;--accent-ink:#0f1624;--soft:#22305a;--bad:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1624;--card:#17213a;--ink:#e8eefb;--mute:#9aa8c4;--line:#2a3857;--accent:#7ea2ff;--accent-ink:#0f1624;--soft:#22305a;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 14px 40px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:1.8rem;margin:0 0 4px}
+p.sub{margin:0 0 16px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.bar label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:4px}
+select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1.5px solid var(--line);padding:8px 14px;background:var(--card);color:var(--ink)}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px;vertical-align:top;min-width:96px}
+th:last-child,td:last-child{border-right:0}
+th:first-child,td:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+thead th:first-child,tfoot td:first-child{background:var(--soft)}
+thead th{background:var(--soft);text-align:left}
+tfoot td{background:var(--soft);font-weight:700}
+input{font:inherit;width:100%;padding:6px 8px;border:1.5px solid transparent;border-radius:6px;background:transparent;color:var(--ink)}
+input:hover{border-color:var(--line)}
+input.cell{font-size:1.05rem;background:var(--bg)}
+input.name{font-weight:600}
+input.den{font-size:.85rem;color:var(--mute);margin-top:2px}
+.res{font-weight:700;color:var(--accent);padding:2px 8px;min-height:1.4em;border-radius:999px;margin-top:4px;text-align:center}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.leg span{padding:5px 14px;border-radius:999px;color:#12213b;font-size:.9rem}
+.res.err{color:var(--bad);font-weight:400;font-size:.8rem}
+.x{border:0;padding:0 6px;background:transparent;color:var(--mute);font-size:1.1rem}
+.avg{padding:8px;font-weight:700;white-space:nowrap}
+.help{color:var(--mute);font-size:.9rem;margin-top:12px}
+textarea{width:100%;height:120px;margin-top:10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Punten naar 5</h1>
+<p class="sub">Elke kolom is een oefening, elke rij een toets of examen. Typ <b>5/7</b> voor een eigen noemer, of alleen <b>5</b> om de standaardnoemer van de oefening te gebruiken. Je kunt zoveel oefeningen toevoegen als je wilt; de tabel schuift opzij.</p>
+
+<div class="bar">
+  <div><label for="r">Afronden op</label>
+    <select id="r"><option value="2">2 decimalen</option><option value="1">1 decimaal</option><option value="half">halve punten</option><option value="0">hele punten</option></select></div>
+  <button class="pri" id="addCol">Oefening toevoegen</button>
+  <button id="addRow">Toets of examen toevoegen</button>
+  <button id="copy">Kopieer tabel</button>
+  <button id="reset">Leegmaken</button>
+</div>
+
+<div class="wrap"><table id="t"></table></div>
+<div class="leg" aria-label="Kleurenschaal"><span style="background:#f08080">&lt; 1,5</span><span style="background:#f7b73c">1,5 – &lt; 2,5</span><span style="background:#ffff4d">2,5 – 3</span><span style="background:#a3d15f">&gt; 3 – &lt; 4,5</span><span style="background:#6a9bd1">4,5 – 5</span></div>
+<div class="help" id="msg">Gemiddelde = gemiddelde van de scores op 5. Totaal = alle punten samen gedeeld door alle noemers samen, omgezet naar 5. Kopieer de tabel om ze in Word, Excel of Google Docs te plakken.</div>
+<div id="fallback"></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), KEY="punten5-tabel";
+let S={cols:[{name:"Oefening 1",den:10},{name:"Oefening 2",den:20}],rows:[{name:"",cells:["",""]}],r:"2"};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.cols&&v.rows)S=v}catch(e){}
+$("r").value=S.r||"2";
+S.cols.forEach((c,j)=>{if(/^Toets \d+$/.test(c.name))c.name="Oefening "+(j+1)});
+const save=()=>{S.r=$("r").value;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function rnd(x){const m=$("r").value;if(m==="half")return Math.round(x*2)/2;const f=Math.pow(10,+m);return Math.round((x+Number.EPSILON)*f)/f}
+function fmt(x){const m=$("r").value;const dec=m==="half"?1:+m;let t=x.toFixed(dec);if(m==="half"&&Number.isInteger(x))t=String(x);return t.replace(".",",")}
+function conv(txt,den){
+  txt=(txt||"").trim();if(!txt)return null;
+  let s,d;
+  if(txt.includes("/")){const p=txt.split("/");s=parseFloat(p[0].replace(",","."));d=parseFloat(p[1].replace(",","."));}
+  else{s=parseFloat(txt.replace(",","."));d=parseFloat(den);if(!d)return{err:"Geef een noemer in"}}
+  if(isNaN(s)||isNaN(d))return{err:"Ongeldig"};
+  if(d<1||d>20||!Number.isInteger(d))return{err:"Noemer 1 tot 20"};
+  if(s<0||s>d)return{err:"Punten > noemer"};
+  return{v:s/d*5,s,d};
+}
+const COL=x=>x<1.5?"#f08080":x<2.5?"#f7b73c":x<=3?"#ffff4d":x<4.5?"#a3d15f":"#6a9bd1";
+function paint(el,x){if(x===null||x===undefined){el.style.background="";el.style.color="";return}el.style.background=COL(x);el.style.color="#12213b"}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function build(){
+  const t=$("t");t.innerHTML="";
+  const thead=t.createTHead().insertRow();
+  const th0=document.createElement("th");th0.textContent="Toets of examen";th0.style.minWidth="150px";thead.append(th0);
+  S.cols.forEach((c,j)=>{
+    const th=document.createElement("th");
+    th.innerHTML='<div style="display:flex"><input class="name" aria-label="Naam van de oefening"><button class="x" aria-label="Kolom verwijderen">×</button></div><input class="den" type="number" min="1" max="20" aria-label="Standaardnoemer" placeholder="Standaardnoemer">';
+    const [n,b,d]=[th.querySelector(".name"),th.querySelector(".x"),th.querySelector(".den")];
+    n.value=c.name;d.value=c.den||"";
+    n.oninput=()=>{c.name=n.value;save()};
+    d.oninput=()=>{c.den=d.value;save();calc()};
+    b.onclick=()=>{if(S.cols.length>1){S.cols.splice(j,1);S.rows.forEach(r=>r.cells.splice(j,1));save();build()}};
+    thead.append(th);
+  });
+  ["Gemiddelde /5","Totaal /5"].forEach(h=>{const x=document.createElement("th");x.textContent=h;thead.append(x)});
+  const tb=t.createTBody();
+  S.rows.forEach((r,i)=>{
+    const tr=tb.insertRow();
+    const td0=tr.insertCell();
+    td0.innerHTML='<div style="display:flex"><input class="name" aria-label="Toets of examen" placeholder="Toets of examen"><button class="x" aria-label="Rij verwijderen">×</button></div>';
+    const n=td0.querySelector("input");n.value=r.name;n.oninput=()=>{r.name=n.value;save()};
+    td0.querySelector("button").onclick=()=>{if(S.rows.length>1){S.rows.splice(i,1);save();build()}};
+    S.cols.forEach((c,j)=>{
+      const td=tr.insertCell();
+      td.innerHTML='<input class="cell" inputmode="decimal" autocomplete="off" placeholder="bv. 5/7"><div class="res"></div>';
+      const inp=td.querySelector("input");inp.value=r.cells[j]||"";
+      inp.oninput=()=>{r.cells[j]=inp.value;save();calc()};
+    });
+    tr.insertCell().className="avg";tr.insertCell().className="avg";
+  });
+  const tf=t.createTFoot().insertRow();
+  tf.insertCell().textContent="Gemiddelde /5";
+  S.cols.forEach(()=>tf.insertCell());
+  tf.insertCell();tf.insertCell();
+  calc();
+}
+function calc(){
+  const tb=$("t").tBodies[0],tf=$("t").tFoot.rows[0];
+  const colVals=S.cols.map(()=>[]),all=[];
+  S.rows.forEach((r,i)=>{
+    const vals=[];let sS=0,sD=0;
+    S.cols.forEach((c,j)=>{
+      const res=tb.rows[i].cells[j+1].querySelector(".res"),o=conv(r.cells[j],c.den);
+      res.className="res";
+      if(!o){res.textContent="";paint(res)}
+      else if(o.err){res.textContent=o.err;res.className="res err";paint(res)}
+      else{res.textContent=fmt(rnd(o.v))+" / 5";paint(res,rnd(o.v));vals.push(o.v);colVals[j].push(o.v);all.push(o.v);sS+=o.s;sD+=o.d}
+    });
+    const m=mean(vals),c1=tb.rows[i].cells[S.cols.length+1],c2=tb.rows[i].cells[S.cols.length+2];
+    c1.textContent=m===null?"":fmt(rnd(m))+" / 5";paint(c1,m===null?null:rnd(m));
+    const tt=sD?rnd(sS/sD*5):null;c2.textContent=tt===null?"":fmt(tt)+" / 5";paint(c2,tt);
+  });
+  S.cols.forEach((c,j)=>{const m=mean(colVals[j]);tf.cells[j+1].textContent=m===null?"":fmt(rnd(m))+" / 5";paint(tf.cells[j+1],m===null?null:rnd(m))});
+  const m=mean(all);tf.cells[S.cols.length+1].textContent=m===null?"":fmt(rnd(m))+" / 5";paint(tf.cells[S.cols.length+1],m===null?null:rnd(m));
+}
+function tsv(){
+  const L=[["Naam",...S.cols.map(c=>c.name),"Gemiddelde /5","Totaal /5"].join("\t")];
+  S.rows.forEach(r=>{const v=[];let sS=0,sD=0;const cells=S.cols.map((c,j)=>{const o=conv(r.cells[j],c.den);if(o&&!o.err){v.push(o.v);sS+=o.s;sD+=o.d;return fmt(rnd(o.v))}return""});
+    const m=mean(v);L.push([r.name,...cells,m===null?"":fmt(rnd(m)),sD?fmt(rnd(sS/sD*5)):""].join("\t"))});
+  return L.join("\n");
+}
+$("copy").onclick=async()=>{
+  const txt=tsv();$("fallback").innerHTML="";
+  try{await navigator.clipboard.writeText(txt);$("msg").textContent="Gekopieerd. Plak de tabel nu in Word, Excel of Google Docs."}
+  catch(e){$("msg").textContent="Kopiëren lukt niet automatisch. Selecteer de tekst hieronder en kopieer ze zelf.";
+    const ta=document.createElement("textarea");ta.value=txt;$("fallback").append(ta);ta.focus();ta.select()}
+};
+$("addCol").onclick=()=>{S.cols.push({name:"Oefening "+(S.cols.length+1),den:""});S.rows.forEach(r=>r.cells.push(""));save();build()};
+$("addRow").onclick=()=>{S.rows.push({name:"",cells:S.cols.map(()=>"")});save();build()};
+$("reset").onclick=()=>{S.rows=S.rows.map(r=>({name:r.name,cells:S.cols.map(()=>"")}));save();build()};
+$("r").onchange=()=>{save();calc()};
+build();
+</script>
+</body>
+</html>

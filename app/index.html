@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puntenboek doelen</title>
+<link rel="stylesheet" href="/css/app.css">
+<script type="module" src="/js/main.js"></script>
+</head><body>
+<header class="top no-print">
+  <a class="brand" href="#/">Puntenboek</a>
+  <label class="ctx">
+    <span class="sr-only">Vak</span>
+    <select id="subject" aria-label="Klas en vak"></select>
+  </label>
+  <nav class="tabs" id="tabs" aria-label="Hoofdmenu">
+    <a data-view="invoer" href="#/invoer">Punten invoeren</a>
+    <a data-view="leerling" href="#/leerling">Per leerling</a>
+    <a data-view="overzicht" href="#/overzicht">Overzicht</a>
+    <a data-view="rapport" href="#/rapport">Rapport</a>
+    <a data-view="beheer" href="#/beheer">Beheer</a>
+  </nav>
+  <span class="save" id="save" role="status" aria-live="polite"></span>
+  <span class="user" id="user"></span>
+  <a class="btn ghost" href="/logout">Afmelden</a>
+</header>
+<main id="main" tabindex="-1"><p class="muted pad">Laden…</p></main>
+<div class="toasts no-print" id="toasts" aria-live="assertive"></div>
+</body></html>
